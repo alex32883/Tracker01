@@ -1,0 +1,112 @@
+Need to develop a python application for helm/kubernetes environment that will manipulate the helm charts in a particular order.
+
+
+Configuration file:
+
+rollback.conf
+
+
+All binaries will be in ${INSTALL_PATH}/bin
+Configuration files will be in ${INSTALL_PATH}/conf
+
+This is what will be present in configuration file(this is an example, namespace might be different):
+
+
+NAMESPACE=lbt01
+INSTALL_PATH=/home/administrator/rollback_tool/
+TARGET_BASE_LOCATION=/home/administrator/cENM/26.08
+SOURCE_BASE_LOCATION=/home/administrator/cENM/26.11
+
+Script should be names rollback.py and executed as 
+
+python ./bin/rollback.py --stage=<stage name>
+
+A following stages will be developed in this iteration:
+
+Stage: validate
+
+This stage will execute following 3 tasks:
+
+1. Execute a command:     helm list -n ${NAMESPASE} -a
+
+
+Example of the execution and output:
+administrator@lbt01appd01:~$ helm list -n ${NAMESPASE} -a
+
+NAME                                    NAMESPACE       REVISION        UPDATED                                 STATUS          CHART                                           APP VERSION
+tss-enm-bro-integration-lbt01          lbt01           6               2026-03-11 07:35:46.431573112 -0700 PDT deployed        tss-enm-bro-integration-1.86.3-0               1.0        
+tss-enm-cluster-scoped-resources-lbt01 lbt01           4               2026-03-11 07:17:52.41986839 -0700 PDT  deployed        tss-enm-cluster-scoped-resources-1.7.0-3       1.0        
+tss-enm-infra-integration-lbt01        lbt01           6               2026-03-11 08:01:43.100762018 -0700 PDT deployed        tss-enm-infra-integration-1.91.3-1             1.0        
+tss-enm-monitoring-integration-lbt01   lbt01           6               2026-03-11 07:40:15.050450865 -0700 PDT deployed        tss-enm-monitoring-integration-1.91.0-88       1.0        
+tss-enm-pre-deploy-integration-lbt01   lbt01           6               2026-03-11 07:46:46.838306734 -0700 PDT deployed        tss-enm-pre-deploy-integration-1.86.3-1        1.0        
+tss-enm-stateless-integration-lbt01    lbt01           6               2026-03-11 08:32:02.563624969 -0700 PDT deployed        tss-enm-stateless-integration-1.91.3-1         1.0 
+
+
+Please note that "tss-"  prefix may be different for different deployments, for example sto- or so.
+Please note that namespace is not hardcoded and can be different on different systems, for example lbt02 or lbk01 or so. 
+
+Script must display a printout and print "List of all helm charts" followed by the command output
+
+2. For each chart from a NAME column ( total is 6 charts)  execute following and print the result: 
+
+
+helm history -n ${NAMESPASE}  <chart name>
+
+example of few:
+
+administrator@lbt01appd01:~$ helm history -n ${NAMESPASE} tss-enm-bro-integration-lbt01
+
+REVISION        UPDATED                         STATUS          CHART                                   APP VERSION     DESCRIPTION     
+1               Sun Aug 24 15:50:42 2025        superseded      tss-enm-bro-integration-1.75.2-0       1.0             Install complete
+2               Wed Sep 10 08:37:40 2025        superseded      tss-enm-bro-integration-1.78.7-0       1.0             Upgrade complete
+3               Wed Sep 10 12:10:01 2025        superseded      tss-enm-bro-integration-1.78.7-0       1.0             Upgrade complete
+4               Wed Nov 12 08:14:15 2025        superseded      tss-enm-bro-integration-1.81.6-0       1.0             Upgrade complete
+5               Wed Feb 11 09:14:18 2026        superseded      tss-enm-bro-integration-1.83.9-0       1.0             Upgrade complete
+6               Wed Mar 11 07:35:46 2026        deployed        tss-enm-bro-integration-1.86.3-0       1.0             Upgrade complete
+
+administrator@lbt01appd01:~$ helm history -n ${NAMESPASE} tss-enm-cluster-scoped-resources-lbt01
+
+REVISION        UPDATED                         STATUS          CHART                                           APP VERSION     DESCRIPTION     
+1               Sun Aug 24 15:50:02 2025        superseded      tss-enm-cluster-scoped-resources-1.0.0-129     1.0             Install complete
+2               Wed Sep 10 08:23:46 2025        superseded      tss-enm-cluster-scoped-resources-1.0.0-133     1.0             Upgrade complete
+3               Wed Feb 11 09:11:52 2026        superseded      tss-enm-cluster-scoped-resources-1.7.0-3       1.0             Upgrade complete
+4               Wed Mar 11 07:17:52 2026        deployed        tss-enm-cluster-scoped-resources-1.7.0-3       1.0             Upgrade complete
+
+administrator@lbt01appd01:~$ helm history -n ${NAMESPASE} tss-enm-infra-integration-lbt01
+
+REVISION        UPDATED                         STATUS          CHART                                   APP VERSION     DESCRIPTION     
+1               Sun Aug 24 16:08:34 2025        superseded      tss-enm-infra-integration-1.80.2-1     1.0             Install complete
+2               Wed Sep 10 09:05:25 2025        superseded      tss-enm-infra-integration-1.83.7-1     1.0             Upgrade complete
+3               Wed Sep 10 12:22:05 2025        superseded      tss-enm-infra-integration-1.83.7-1     1.0             Upgrade complete
+4               Wed Nov 12 08:37:26 2025        superseded      tss-enm-infra-integration-1.86.6-1     1.0             Upgrade complete
+5               Wed Feb 11 09:35:07 2026        superseded      tss-enm-infra-integration-1.88.8-1     1.0             Upgrade complete
+6               Wed Mar 11 08:01:43 2026        deployed        tss-enm-infra-integration-1.91.3-1     1.0             Upgrade complete
+
+
+
+administrator@lbt01appd01:~$ helm history tss-enm-monitoring-integration-lbt01
+
+REVISION        UPDATED                         STATUS          CHART                                           APP VERSION     DESCRIPTION     
+1               Sun Aug 24 15:53:08 2025        superseded      tss-enm-monitoring-integration-1.80.0-102      1.0             Install complete
+2               Wed Sep 10 08:43:49 2025        superseded      tss-enm-monitoring-integration-1.83.0-103      1.0             Upgrade complete
+3               Wed Sep 10 12:12:59 2025        superseded      tss-enm-monitoring-integration-1.83.0-103      1.0             Upgrade complete
+4               Wed Nov 12 08:20:30 2025        superseded      tss-enm-monitoring-integration-1.86.0-103      1.0             Upgrade complete
+5               Wed Feb 11 09:19:50 2026        superseded      tss-enm-monitoring-integration-1.88.0-119      1.0             Upgrade complete
+6               Wed Mar 11 07:40:15 2026        deployed        tss-enm-monitoring-integration-1.91.0-88       1.0             Upgrade complete
+
+etc...
+
+3.  For all charts  find a previous chart  REVISION and CURRENT   and print them on the screen as a following table: 
+
+
+Example: 
+
+chart name                                Deployed_Revision Previous_revision
+tss-enm-cluster-scoped-resources-lbt01    4                 3   
+tss-enm-monitoring-integration-lbt01      6                 5
+
+
+
+And do the same for all the charts. 
+
+

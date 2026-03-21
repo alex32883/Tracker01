@@ -1,0 +1,96 @@
+Continue development:
+
+Add the stages: 
+
+backup_verify
+stateless_uninstall
+infra_uninstall
+
+Total list of stages for now will be following ( included the stage that was already created):
+
+validate
+backup_verify
+stateless_uninstall
+infra_uninstall
+
+Please add the option --dry-run to the command and if so when selected stateless_uninstall combined with --dry_run and infra_uninstall combined with --dry_run just print a command but not execute.
+Add a message before printing  :  print  a command for the stage stateless_uninstall ( or infra_uninstall)
+
+
+Actions:
+
+1. For the stage backup_verify execute
+
+
+kubectl exec -it deploy/brocli -n ${NAMESPACE} -- brocli list --scope ROLLBACK
+and 
+kubectl exec -it deploy/brocli -n ${NAMESPACE} -- brocli list --scope ROLLBACK-bro
+
+and print the output
+
+Note:  ${NAMESPACE} is a namespace defined in config file
+
+Command and Output example:
+
+kubectl exec -it deploy/brocli -n ${NAMESPACE} -- brocli list --scope ROLLBACK
+Defaulted container "brocli" out of: brocli, logshipper
+Backup List
+
+Backup                   Scope     Status    Date                              Label   Services  
+-----------------------------------------------------------------------------------------------
+Pre_26.05_UpgradeBackup  ROLLBACK  COMPLETE  2026-03-11T07:37:02.958071-07:00  <None>  8         
+-----------------------------------------------------------------------------------------------
+
+
+kubectl exec -it deploy/brocli -n ${NAMESPACE} -- brocli list --scope ROLLBACK-bro
+Defaulted container "brocli" out of: brocli, logshipper
+Backup List
+
+Backup                   Scope         Status    Date                              Label   Services  
+---------------------------------------------------------------------------------------------------
+Pre_26.05_UpgradeBackup  ROLLBACK-bro  COMPLETE  2026-03-11T07:37:02.958071-07:00  <None>  8         
+---------------------------------------------------------------------------------------------------
+
+
+
+Name "Pre_26.05_UpgradeBackup" is provided for example, will be different for every case
+
+DO: If both  the lines with  ROLLBACK and ROLLBACK-bro are  present  and have a statis COMPLETE - print a message:  Rollback backup exists and valid
+
+
+
+
+2. For the stage stateless_uninstall execute a following command using information about char names from the execution of the stage "validate":
+
+helm uninstall eric-enm-stateless-integration-$NAMESPACE -n $NAMESPACE
+
+If use the option: --dry_run  
+
+just print a command generated for this stage: helm uninstall eric-enm-stateless-integration-$NAMESPACE -n $NAMESPACE
+
+Execute and display the results of the following command:
+
+helm list -n ${NAMESPASE} -a
+
+
+
+3. For the stage infra_uninstall execute a following command using information about char names from the execution of the stage "validate":
+
+
+helm uninstall eric-enm-infra-integration-$NAMESPACE -n $NAMESPACE
+
+
+If use the option: --dry_run  
+
+just print a command generated for this stage: helm uninstall eric-enm-infra-integration-$NAMESPACE -n $NAMESPACE
+
+
+Execute and display the results of the command:
+
+helm list -n ${NAMESPASE} -a
+
+
+
+
+
+
