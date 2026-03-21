@@ -21,10 +21,20 @@ from typing import Any
 
 
 STAGES = (
+    "help",
     "validate",
     "backup_verify",
+    "job_delete",
     "stateless_uninstall",
     "infra_uninstall",
+)
+
+# kubectl get jobs | grep … (substring match, case-insensitive).
+# Order of names matches Task3: delete uses all-services, post-install, nrm.
+JOB_DELETE_GREP_PATTERNS: tuple[str, ...] = (
+    "eric-enm-models-all-services-job",
+    "eric-enm-models-post-install-job",
+    "eric-enm-models-nrm-job",
 )
 
 
@@ -274,6 +284,85 @@ def stage_stateless_uninstall(namespace: str, *, dry_run: bool) -> None:
     _helm_list_after_uninstall(namespace)
 
 
+def stage_help() -> None:
+    """Print example invocations for every stage."""
+    script = "python ./bin/rollback.py"
+    for line in (
+        f"{script} --stage=help",
+        f"{script} --stage=validate",
+        f"{script} --stage=backup_verify",
+        f"{script} --stage=job_delete",
+        f"{script} --stage=job_delete --dry-run",
+        f"{script} --stage=stateless_uninstall",
+        f"{script} --stage=stateless_uninstall --dry-run",
+        f"{script} --stage=infra_uninstall",
+        f"{script} --stage=infra_uninstall --dry-run",
+    ):
+        print(line)
+
+
+def _job_delete_line_matches(line: str) -> bool:
+    low = line.casefold()
+    return any(p.casefold() in low for p in JOB_DELETE_GREP_PATTERNS)
+
+
+def _kubectl_jobs_matching(namespace: str) -> tuple[str, list[str]]:
+    """Return full `kubectl get jobs` text and job names that match the Task3 grep patterns."""
+    proc = run_kubectl(["get", "jobs", "-n", namespace])
+    if proc.returncode != 0:
+        sys.stderr.write(proc.stderr or proc.stdout or "kubectl get jobs failed\n")
+        sys.exit(proc.returncode)
+    text = proc.stdout or ""
+    names: list[str] = []
+    for raw in text.splitlines():
+        line = raw.rstrip("\n")
+        if not line.strip() or line.upper().startswith("NAME "):
+            continue
+        if not _job_delete_line_matches(line):
+            continue
+        first = line.split(None, 1)[0].strip()
+        if first and not first.startswith("NAME"):
+            names.append(first)
+    return text, names
+
+
+def stage_job_delete(namespace: str, *, dry_run: bool) -> None:
+    grep_display = (
+        "kubectl get jobs -n "
+        + shlex.quote(namespace)
+        + ' | grep -i '
+        + shlex.quote(
+            "eric-enm-models-all-services-job\\|eric-enm-models-nrm-job\\|eric-enm-models-post-install-job"
+        )
+    )
+    print(grep_display)
+
+    full_text, matched_names = _kubectl_jobs_matching(namespace)
+    for line in full_text.splitlines():
+        if _job_delete_line_matches(line):
+            print(line)
+
+    if not matched_names:
+        print("(no matching jobs in namespace)")
+
+    # Delete names seen in the namespace; if none matched, use Task3 job stems.
+    delete_names = matched_names if matched_names else list(JOB_DELETE_GREP_PATTERNS)
+    delete_cmd = ["kubectl", "delete", "job", *delete_names, "-n", namespace]
+    delete_str = shlex.join(delete_cmd)
+
+    if dry_run:
+        print("Command for stage job_delete:")
+        print(delete_str)
+        return
+
+    proc = subprocess.run(delete_cmd, capture_output=True, text=True, check=False)
+    sys.stdout.write(proc.stdout or "")
+    if proc.stderr:
+        sys.stderr.write(proc.stderr)
+    if proc.returncode != 0:
+        sys.exit(proc.returncode)
+
+
 def stage_infra_uninstall(namespace: str, *, dry_run: bool) -> None:
     names = [str(r["name"]) for r in helm_list_json(namespace) if r.get("name")]
     release = release_infra(names, namespace)
@@ -310,9 +399,15 @@ def main() -> None:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="For stateless_uninstall / infra_uninstall: print helm uninstall only; still run helm list.",
+        help="stateless_uninstall / infra_uninstall: print uninstall only (still helm list). "
+        "job_delete: print kubectl delete only.",
     )
     args = parser.parse_args()
+
+    stage = args.stage.strip().lower()
+    if stage == "help":
+        stage_help()
+        return
 
     root = install_root()
     conf_file = root / "conf" / "rollback.conf"
@@ -323,11 +418,12 @@ def main() -> None:
         sys.stderr.write("NAMESPACE is not set in rollback.conf\n")
         sys.exit(1)
 
-    stage = args.stage.strip().lower()
     if stage == "validate":
         stage_validate(namespace)
     elif stage == "backup_verify":
         stage_backup_verify(namespace)
+    elif stage == "job_delete":
+        stage_job_delete(namespace, dry_run=args.dry_run)
     elif stage == "stateless_uninstall":
         stage_stateless_uninstall(namespace, dry_run=args.dry_run)
     elif stage == "infra_uninstall":

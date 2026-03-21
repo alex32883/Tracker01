@@ -34,6 +34,6 @@ kubectl get jobs -n ${NAMESPACE} | grep -i "eric-enm-models-all-services-job\|er
 
 and print the result and after this execute:
 
-kubectl delete job eric-enm-models-all-services-job eric-enm-models-post-install-joberic-enm-models-nrm-job -n ${NAMESPACE}
+kubectl delete job eric-enm-models-all-services-job eric-enm-models-post-install-job eric-enm-models-nrm-job -n ${NAMESPACE}
 
 this stage also must have a --dry-run  option and is used - doesn't execute a "delete" command but print the command
