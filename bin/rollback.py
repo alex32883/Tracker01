@@ -27,6 +27,10 @@ STAGES = (
     "job_delete",
     "stateless_uninstall",
     "infra_uninstall",
+    "rollback_pre_deploy",
+    "rollback_monitor_integration",
+    "rollback_bro_integration",
+    "rollback_cluster_scoped_resources",
 )
 
 # kubectl get jobs | grep … (substring match, case-insensitive).
@@ -139,6 +143,38 @@ def release_stateless(names: list[str], namespace: str) -> str | None:
 
 def release_infra(names: list[str], namespace: str) -> str | None:
     suffix = f"-enm-infra-integration-{namespace}"
+    for n in names:
+        if n.endswith(suffix):
+            return n
+    return None
+
+
+def release_pre_deploy(names: list[str], namespace: str) -> str | None:
+    suffix = f"-enm-pre-deploy-integration-{namespace}"
+    for n in names:
+        if n.endswith(suffix):
+            return n
+    return None
+
+
+def release_monitoring(names: list[str], namespace: str) -> str | None:
+    suffix = f"-enm-monitoring-integration-{namespace}"
+    for n in names:
+        if n.endswith(suffix):
+            return n
+    return None
+
+
+def release_bro(names: list[str], namespace: str) -> str | None:
+    suffix = f"-enm-bro-integration-{namespace}"
+    for n in names:
+        if n.endswith(suffix):
+            return n
+    return None
+
+
+def release_cluster_scoped(names: list[str], namespace: str) -> str | None:
+    suffix = f"-enm-cluster-scoped-resources-{namespace}"
     for n in names:
         if n.endswith(suffix):
             return n
@@ -284,6 +320,93 @@ def stage_stateless_uninstall(namespace: str, *, dry_run: bool) -> None:
     _helm_list_after_uninstall(namespace)
 
 
+def _stage_helm_rollback(
+    namespace: str,
+    *,
+    dry_run: bool,
+    release: str | None,
+    suffix_hint: str,
+    stage_name: str,
+) -> None:
+    if not release:
+        sys.stderr.write(
+            f"No release found for {stage_name!r} "
+            f"(expected name ending with {suffix_hint!r}).\n"
+        )
+        sys.exit(1)
+
+    hist = helm_history_json(namespace, release)
+    current, previous = deployed_and_previous(hist)
+    if previous is None:
+        sys.stderr.write(
+            f"No previous revision to rollback to for {release!r} "
+            f"(current deployed: {current}).\n"
+        )
+        sys.exit(1)
+
+    cmd = ["helm", "rollback", release, str(previous), "-n", namespace]
+    cmd_str = shlex.join(cmd)
+    if dry_run:
+        print(f"Command for stage {stage_name}:")
+        print(cmd_str)
+        return
+
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    sys.stdout.write(proc.stdout or "")
+    if proc.stderr:
+        sys.stderr.write(proc.stderr)
+    if proc.returncode != 0:
+        sys.exit(proc.returncode)
+
+
+def stage_rollback_pre_deploy(namespace: str, *, dry_run: bool) -> None:
+    names = [str(r["name"]) for r in helm_list_json(namespace) if r.get("name")]
+    release = release_pre_deploy(names, namespace)
+    _stage_helm_rollback(
+        namespace,
+        dry_run=dry_run,
+        release=release,
+        suffix_hint=f"-enm-pre-deploy-integration-{namespace}",
+        stage_name="rollback_pre_deploy",
+    )
+
+
+def stage_rollback_monitor_integration(namespace: str, *, dry_run: bool) -> None:
+    names = [str(r["name"]) for r in helm_list_json(namespace) if r.get("name")]
+    release = release_monitoring(names, namespace)
+    _stage_helm_rollback(
+        namespace,
+        dry_run=dry_run,
+        release=release,
+        suffix_hint=f"-enm-monitoring-integration-{namespace}",
+        stage_name="rollback_monitor_integration",
+    )
+
+
+def stage_rollback_bro_integration(namespace: str, *, dry_run: bool) -> None:
+    names = [str(r["name"]) for r in helm_list_json(namespace) if r.get("name")]
+    release = release_bro(names, namespace)
+    _stage_helm_rollback(
+        namespace,
+        dry_run=dry_run,
+        release=release,
+        suffix_hint=f"-enm-bro-integration-{namespace}",
+        stage_name="rollback_bro_integration",
+    )
+
+
+def stage_rollback_cluster_scoped_resources(namespace: str, *, dry_run: bool) -> None:
+    names = [str(r["name"]) for r in helm_list_json(namespace) if r.get("name")]
+    release = release_cluster_scoped(names, namespace)
+    _stage_helm_rollback(
+        namespace,
+        dry_run=dry_run,
+        release=release,
+        suffix_hint=f"-enm-cluster-scoped-resources-{namespace}",
+        stage_name="rollback_cluster_scoped_resources",
+    )
+
+
 def stage_help() -> None:
     """Print example invocations for every stage."""
     script = "python ./bin/rollback.py"
@@ -297,6 +420,14 @@ def stage_help() -> None:
         f"{script} --stage=stateless_uninstall --dry-run",
         f"{script} --stage=infra_uninstall",
         f"{script} --stage=infra_uninstall --dry-run",
+        f"{script} --stage=rollback_pre_deploy",
+        f"{script} --stage=rollback_pre_deploy --dry-run",
+        f"{script} --stage=rollback_monitor_integration",
+        f"{script} --stage=rollback_monitor_integration --dry-run",
+        f"{script} --stage=rollback_bro_integration",
+        f"{script} --stage=rollback_bro_integration --dry-run",
+        f"{script} --stage=rollback_cluster_scoped_resources",
+        f"{script} --stage=rollback_cluster_scoped_resources --dry-run",
     ):
         print(line)
 
@@ -399,8 +530,8 @@ def main() -> None:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="stateless_uninstall / infra_uninstall: print uninstall only (still helm list). "
-        "job_delete: print kubectl delete only.",
+        help="Print commands instead of executing (stateless/infra uninstall, job_delete, "
+        "rollback_* stages).",
     )
     args = parser.parse_args()
 
@@ -428,6 +559,14 @@ def main() -> None:
         stage_stateless_uninstall(namespace, dry_run=args.dry_run)
     elif stage == "infra_uninstall":
         stage_infra_uninstall(namespace, dry_run=args.dry_run)
+    elif stage == "rollback_pre_deploy":
+        stage_rollback_pre_deploy(namespace, dry_run=args.dry_run)
+    elif stage == "rollback_monitor_integration":
+        stage_rollback_monitor_integration(namespace, dry_run=args.dry_run)
+    elif stage == "rollback_bro_integration":
+        stage_rollback_bro_integration(namespace, dry_run=args.dry_run)
+    elif stage == "rollback_cluster_scoped_resources":
+        stage_rollback_cluster_scoped_resources(namespace, dry_run=args.dry_run)
     else:
         sys.stderr.write(f"Unknown stage: {args.stage!r}. Expected one of: {', '.join(STAGES)}\n")
         sys.exit(1)
