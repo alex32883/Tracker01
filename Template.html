@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>KINETIC PULSE - Activity Tracker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700;900&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "error": "#b31b25",
+              "inverse-primary": "#ff5710",
+              "on-surface-variant": "#834c48",
+              "surface-container-high": "#ffdad7",
+              "on-secondary-container": "#003ab4",
+              "on-tertiary-container": "#590e6c",
+              "primary-dim": "#922c00",
+              "primary": "#a73300",
+              "tertiary-fixed": "#e998fa",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-fixed": "#380047",
+              "primary-fixed-dim": "#ff5d1f",
+              "inverse-on-surface": "#ce8c87",
+              "surface": "#fff4f3",
+              "on-secondary": "#f2f1ff",
+              "on-surface": "#4e211e",
+              "background": "#fff4f3",
+              "tertiary-dim": "#78308a",
+              "on-tertiary-fixed-variant": "#631a76",
+              "surface-container-low": "#ffedeb",
+              "secondary-container": "#c5d0ff",
+              "on-primary-fixed": "#000000",
+              "secondary-fixed-dim": "#b3c1ff",
+              "surface-bright": "#fff4f3",
+              "secondary-dim": "#0041c7",
+              "surface-dim": "#ffc7c2",
+              "primary-container": "#ff794a",
+              "outline-variant": "#e09c96",
+              "tertiary": "#853d97",
+              "on-primary-container": "#451000",
+              "secondary": "#004be2",
+              "tertiary-container": "#e998fa",
+              "surface-variant": "#ffd2ce",
+              "error-container": "#fb5151",
+              "inverse-surface": "#240303",
+              "on-tertiary": "#ffeefd",
+              "on-background": "#4e211e",
+              "on-error-container": "#570008",
+              "on-secondary-fixed": "#002a88",
+              "outline": "#a36762",
+              "on-error": "#ffefee",
+              "secondary-fixed": "#c5d0ff",
+              "surface-container": "#ffe2df",
+              "surface-tint": "#a73300",
+              "surface-container-highest": "#ffd2ce",
+              "on-primary": "#ffefeb",
+              "primary-fixed": "#ff794a",
+              "tertiary-fixed-dim": "#db8beb",
+              "on-secondary-fixed-variant": "#0042c9",
+              "on-primary-fixed-variant": "#561600",
+              "error-dim": "#9f0519"
+            },
+            fontFamily: {
+              "headline": ["Lexend"],
+              "body": ["Plus Jakarta Sans"],
+              "label": ["Plus Jakarta Sans"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fff4f3;
+            color: #4e211e;
+            min-height: max(884px, 100dvh);
+        }
+        .editorial-shadow {
+            box-shadow: 0 20px 40px -4px rgba(78, 33, 30, 0.06);
+        }
+        .pulse-track {
+            height: 8px;
+            border-radius: 9999px;
+            background: #ffd2ce;
+            position: relative;
+            overflow: hidden;
+        }
+        .pulse-track-fill {
+            height: 100%;
+            background: #a73300;
+            width: 65%;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="w-full top-0 z-50 bg-[#fff4f3] dark:bg-stone-950 sticky">
+<div class="flex justify-between items-center px-6 py-4 w-full max-w-screen-xl mx-auto">
+<div class="flex items-center gap-4">
+<button class="hover:opacity-80 transition-opacity active:scale-95 duration-200 text-[#a73300] dark:text-[#ff794a]">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-['Lexend'] font-black tracking-tighter uppercase text-2xl text-[#a73300] dark:text-[#ff794a] tracking-widest">MY WORKOUT</h1>
+</div>
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container">
+<img alt="User profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvWAd4PGijW6mhh0Y0N7bXNVb8NhtvmqGRQtNAla1hJlFoxuMxF9MMsg5widkW7tti9FwJZMzT8G80qbhl1aHxThPvz8oRUTvPsSaz3Sv4C8l7hJWJ8EvGUpMXuARI83JSjx2ud7EzyLhqq1-5EQHv2RCv6XenbU7OqwyYjVQexD97f6sd0PspUZeGLeumJ41oNB0NvZmgBEvZc_fcpdSlKGqzNURnri_t8gi9Pln_xf2WJ22ljRC2m2P-27uTAT5VvIGln7ceT18"/>
+</div>
+</div>
+</header>
+<main class="flex-1 px-6 pb-32 max-w-lg mx-auto w-full">
+<!-- Hero Section -->
+<section class="mt-8 mb-10">
+<span class="font-label text-primary font-extrabold uppercase tracking-[0.2em] text-xs">Session Log</span>
+<h2 class="font-headline text-4xl font-black text-on-surface mt-2 leading-tight">PUSH YOUR<br/>LIMITS</h2>
+<p class="text-on-surface-variant font-medium mt-2">October 12, 2026</p>
+</section>
+<!-- Workout Block (Sequence) -->
+<section class="bg-surface-container-low rounded-[2.5rem] p-6 mb-8 editorial-shadow border border-outline-variant/30">
+<div class="flex items-center gap-2 mb-8 px-2">
+<span class="material-symbols-outlined text-primary" data-icon="reorder">reorder</span>
+<span class="font-label text-[11px] font-black uppercase tracking-[0.15em] text-primary">Workout Sequence</span>
+</div>
+<div class="space-y-10">
+<!-- Activity 1 -->
+<div class="relative">
+<label class="block font-label text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-3 px-2">Slot 1</label>
+<div class="relative mb-4">
+<select class="w-full bg-surface-container-lowest border-none rounded-2xl py-4 px-6 text-on-surface font-bold appearance-none focus:ring-2 focus:ring-primary-container shadow-sm">
+<option>Running</option>
+<option>Cycling</option>
+<option>Swimming</option>
+<option>Weightlifting</option>
+<option>Yoga</option>
+</select>
+<div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-primary">
+<span class="material-symbols-outlined" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+<div class="grid grid-cols-5 gap-3">
+<div class="col-span-3 bg-surface-container px-5 py-4 rounded-2xl flex flex-col justify-center">
+<label class="font-label text-[9px] font-bold uppercase tracking-widest text-on-surface-variant mb-1">Reps Completed</label>
+<div class="flex items-baseline gap-2">
+<span class="font-headline text-4xl font-black text-primary leading-none">08</span>
+<span class="font-label text-[10px] font-bold text-on-surface-variant">REPS</span>
+</div>
+</div>
+<button class="col-span-2 bg-primary-container text-on-primary-container rounded-2xl flex items-center justify-center active:scale-90 transition-transform shadow-md">
+<span class="material-symbols-outlined !text-3xl" data-icon="add" style="font-variation-settings: 'wght' 700;">add</span>
+</button>
+</div>
+</div>
+<!-- Activity 2 -->
+<div class="relative pt-6 border-t border-outline-variant/20">
+<label class="block font-label text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-3 px-2">Slot 2</label>
+<div class="relative mb-4">
+<select class="w-full bg-surface-container-lowest border-none rounded-2xl py-4 px-6 text-on-surface font-bold appearance-none focus:ring-2 focus:ring-primary-container shadow-sm">
+<option>Pushups</option>
+<option>Squats</option>
+<option>Pullups</option>
+<option>Plank</option>
+<option>Burpees</option>
+</select>
+<div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-primary">
+<span class="material-symbols-outlined" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+<div class="grid grid-cols-5 gap-3">
+<div class="col-span-3 bg-surface-container px-5 py-4 rounded-2xl flex flex-col justify-center">
+<label class="font-label text-[9px] font-bold uppercase tracking-widest text-on-surface-variant mb-1">Reps Completed</label>
+<div class="flex items-baseline gap-2">
+<span class="font-headline text-4xl font-black text-primary leading-none">00</span>
+<span class="font-label text-[10px] font-bold text-on-surface-variant">REPS</span>
+</div>
+</div>
+<button class="col-span-2 bg-surface-container-highest text-on-surface-variant rounded-2xl flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined !text-3xl" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<!-- Activity 3 -->
+<div class="relative pt-6 border-t border-outline-variant/20">
+<label class="block font-label text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-3 px-2">Slot 3</label>
+<div class="relative mb-4">
+<select class="w-full bg-surface-container-lowest border-none rounded-2xl py-4 px-6 text-on-surface font-bold appearance-none focus:ring-2 focus:ring-primary-container shadow-sm">
+<option>Squats</option>
+<option>Pushups</option>
+<option>Pullups</option>
+<option>Lunges</option>
+<option>Dips</option>
+</select>
+<div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-primary">
+<span class="material-symbols-outlined" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+<div class="grid grid-cols-5 gap-3">
+<div class="col-span-3 bg-surface-container px-5 py-4 rounded-2xl flex flex-col justify-center">
+<label class="font-label text-[9px] font-bold uppercase tracking-widest text-on-surface-variant mb-1">Reps Completed</label>
+<div class="flex items-baseline gap-2">
+<span class="font-headline text-4xl font-black text-primary leading-none">00</span>
+<span class="font-label text-[10px] font-bold text-on-surface-variant">REPS</span>
+</div>
+</div>
+<button class="col-span-2 bg-surface-container-highest text-on-surface-variant rounded-2xl flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined !text-3xl" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Pulse Track Visualization -->
+<div class="bg-surface-container-highest rounded-[2rem] p-8 mb-8">
+<div class="flex justify-between items-end mb-4">
+<div>
+<h3 class="font-headline text-xl font-bold">Goal Progress</h3>
+<p class="text-xs text-on-surface-variant font-medium">Daily target: 12 sets</p>
+</div>
+<span class="font-headline text-2xl font-black text-secondary">65%</span>
+</div>
+<div class="pulse-track">
+<div class="pulse-track-fill"></div>
+</div>
+</div>
+<!-- Large Save CTA -->
+<button class="w-full py-6 rounded-3xl bg-gradient-to-r from-primary to-primary-container text-white font-headline text-lg font-black uppercase tracking-widest shadow-2xl active:scale-95 transition-all">
+            Save Activity
+        </button>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-[#ffffff]/80 dark:bg-stone-900/80 backdrop-blur-xl z-50 rounded-t-[24px] shadow-[0_-4px_40px_rgba(78,33,30,0.06)]">
+<!-- Track Tab (Active) -->
+<a class="flex flex-col items-center justify-center bg-[#ffe2df] dark:bg-[#a73300]/20 text-[#a73300] dark:text-[#ff794a] rounded-2xl px-5 py-2 scale-110 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="fitness_center" style="font-variation-settings: 'FILL' 1;">fitness_center</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] font-bold uppercase tracking-widest mt-1">Workout</span>
+</a>
+<!-- Insights Tab -->
+<a class="flex flex-col items-center justify-center text-[#4e211e] dark:text-stone-500 opacity-60 px-5 py-2 hover:bg-[#ffedeb] dark:hover:bg-stone-800 rounded-2xl transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="leaderboard">leaderboard</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] font-bold uppercase tracking-widest mt-1">Insights</span>
+</a>
+<!-- Explore Tab -->
+<a class="flex flex-col items-center justify-center text-[#4e211e] dark:text-stone-500 opacity-60 px-5 py-2 hover:bg-[#ffedeb] dark:hover:bg-stone-800 rounded-2xl transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] font-bold uppercase tracking-widest mt-1">History</span>
+</a>
+<!-- Profile Tab -->
+<a class="flex flex-col items-center justify-center text-[#4e211e] dark:text-stone-500 opacity-60 px-5 py-2 hover:bg-[#ffedeb] dark:hover:bg-stone-800 rounded-2xl transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] font-bold uppercase tracking-widest mt-1">Profile</span>
+</a>
+</nav>
+</body></html>

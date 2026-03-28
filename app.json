@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "My Workout",
+    "slug": "tracker01",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "tracker01",
+    "userInterfaceStyle": "light",
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#fff4f3"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#fff4f3",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.tracker01.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
